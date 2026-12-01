@@ -34,6 +34,10 @@ Five projects, from beginner to advanced. Start with **synchronous** microservic
 
 Real systems use both: **synchronous at the edges, event-driven inside.**
 
+➡️ More detail, including where distributed transactions fit: [Request-Driven, Event-Driven and Distributed Transactions](request-event-transactions.md).
+
+➡️ Also: [Interview Coverage](interview-coverage.md) · [Local Setup: docker compose, kind and Testcontainers](local-setup.md)
+
 ## Event-driven architecture in one minute
 
 - **Event** = a fact that already happened (`OrderShipped`). Named in the past tense.
