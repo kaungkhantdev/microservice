@@ -1,0 +1,57 @@
+server:
+  port: 8088
+spring:
+  application:
+    name: catalog-service
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spring_boot
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+info:
+  app:
+    name: catalog-service
+    version: 1.0.0
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5          # decide after 5 calls (easy to see in a demo)
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s    # OPEN → HALF_OPEN after 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true     # shows up in /actuator/health
+    instances:
+      reviewService: { base-config: default }
+      userService:   { base-config: default }

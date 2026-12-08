@@ -80,6 +80,7 @@ client  →  gateway  →  catalog-service  →  review-service
 | 3 services | You can't practise service-to-service calls with one service. **Real world:** start with one app, and split by business capability or team, not by noun. |
 | **One Postgres, one schema per service** | Each service owns its tables, so the reviews team can change its schema without breaking the catalog. Separate servers would add cost and ops work with no benefit here. |
 | Config Server (stretch) | Only useful without Kubernetes. ConfigMaps replace it. |
+| Redis (stretch, for rate limiting only) | With 2+ gateway replicas, each would count requests separately and a client would get several times the limit. Redis is the **shared counter**. With 1 gateway, or limits set at the Ingress, you don't need it. |
 
 ## How it works
 

@@ -1,0 +1,62 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: catalog-service
+              uri: lb://CATALOG-SERVICE
+              predicates:
+                - Path=/api/catalog/**
+              filters:
+                - StripPrefix=1          # /api/catalog/product/1 -> /catalog/product/1
+            - id: catalog-docs
+              uri: lb://CATALOG-SERVICE
+              predicates:
+                - Path=/catalog-service/v3/api-docs
+              filters:
+                - StripPrefix=1          # -> /v3/api-docs on catalog
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/user/**
+              filters:
+                - StripPrefix=1
+            - id: review-service
+              uri: lb://REVIEW-SERVICE
+              predicates:
+                - Path=/api/review/**
+              filters:
+                - StripPrefix=1
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: catalog
+        url: /catalog-service/v3/api-docs
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  info:
+    env:
+      enabled: true     # shows the info.* values below
+    java:
+      enabled: true     # shows the Java version
+
+info:
+  app:
+    name: gateway
+    version: 1.0.0
