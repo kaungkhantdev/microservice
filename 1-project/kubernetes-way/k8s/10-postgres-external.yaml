@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service 
+metadata:
+  name: postgres
+  namespace: catalog
+spec:
+  type: ExternalName
+  externalName: host.docker.internal

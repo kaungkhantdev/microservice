@@ -1,0 +1,68 @@
+apiVersion: v1 
+kind: ConfigMap 
+metadata:
+  name: user-config
+  namespace: catalog
+data:
+   SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/spring_boot
+
+---
+apiVersion: apps/v1
+kind: Deployment 
+metadata:
+  name: user-service
+  namespace: catalog
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels: 
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+
+    spec:
+      containers:
+        - name: user
+          image: user:0.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: user-config
+          env:
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: 
+                secretKeyRef:  
+                  name: postgres-credentials
+                  key: username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: 
+                secretKeyRef: 
+                  name: postgres-credentials
+                  key: password
+          readinessProbe:
+            httpGet: 
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+          livenessProbe:
+            httpGet: 
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+
+---
+apiVersion: v1
+kind: Service 
+metadata:
+  name: user-service
+  namespace: catalog
+spec:
+  selector:
+    app: user-service
+  ports: 
+    - port: 8080
